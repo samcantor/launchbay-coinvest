@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Launchbay co-invest desk</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="A Launchbay Capital-branded team web app for running co-investment distributions: a shared directory of co-investors in groups, one record per deal with the email text and materials link, a picker to send to all or selected investors from Outlook, and a tracker for replies, interest, commitments and follow-ups. Laid out like a CRM with a dark side rail, KPI cards and dense tables.">
+<link rel="icon" type="image/png" href="/icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a calm institutional CRM, like the KSL app. IDEA: Launchbay's deal-distribution desk.
+   PICTURE: the working desk itself: list → deal record → tracker. COLOUR+TYPE: Launchbay deep teal rail, mint accent, coral only for the send action; Aptos (Inter fallback), tabular figures.
+   LAYOUT: teal rail on the left (logo, views, groups), sticky top bar, KPI cards, segmented filters, card tables; rail folds to a top bar on phones. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#F3F6F7,#081a21);--surface:light-dark(#fff,#0e242c);--raised:light-dark(#F8FAFB,#122b34);--ink:light-dark(#14262E,#E4EEF0);--ink2:light-dark(#435A63,#A9BEC4);--mute:light-dark(#76888F,#7D949B);
+ --line:light-dark(#DFE6E9,#1E3a44);--line2:light-dark(#ECF1F3,#173039);--hover:light-dark(#EFF5F6,#15323c);
+ --teal:#004862;--rail:#003A4F;--mint:#63C6C0;--mint-soft:light-dark(#E4F4F3,#123b3d);--mint-ink:light-dark(#1D7F7A,#7fd6d0);--coral:#E85261;
+ --btn:light-dark(#004862,#63C6C0);--btn-fg:light-dark(#fff,#062029);--link:light-dark(#004862,#8fd8d3);
+ --ok:light-dark(#17804A,#5BC489);--ok-soft:light-dark(#E3F3EA,#13281C);--bad:light-dark(#B23A3E,#EE898C);--bad-soft:light-dark(#FBEAEA,#2D1618);--warn:light-dark(#9a6400,#f2b24c);--warn-soft:light-dark(#FBF2DF,#2a2414);
+ --shadow:0 1px 2px rgba(10,30,40,.05),0 2px 8px rgba(10,30,40,.04);
+ --f:Aptos,Inter,'Segoe UI',system-ui,-apple-system,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.5 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--link);text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<style>
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--rail);color:#C9DCE1;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:22px;padding:20px 14px 16px}
+.brand{display:flex;flex-direction:column;gap:8px;padding:0 8px}.brand img{width:132px;height:auto;display:block}.brand span{font-size:11.5px;color:#8FB0B8;letter-spacing:.02em}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-h{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#7FA1AA;padding:0 10px 6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;color:#C9DCE1;font-weight:500;font-size:13px}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a[aria-current=page]{background:rgba(255,255,255,.11);color:#fff}.nav a[aria-current=page] svg{color:var(--mint)}
+.nav svg{width:16px;height:16px;flex:none;color:#7FA1AA}
+.nav .ct{margin-left:auto;font-size:11.5px;color:#7FA1AA;font-variant-numeric:tabular-nums}
+.nav .dot{width:8px;height:8px;border-radius:50%;flex:none;margin:0 4px}
+.rail-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.09);padding:14px 10px 0;font-size:12px;display:flex;flex-direction:column;gap:6px}
+.rail-foot .st{display:flex;align-items:center;gap:8px}.rail-foot .st i{width:7px;height:7px;border-radius:50%;background:#7FA1AA}.rail-foot .st.on i{background:var(--mint)}
+.rail-foot small{color:#7FA1AA}
+.canvas{display:flex;flex-direction:column;min-width:0}
+.topbar{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:11px 28px;display:flex;align-items:center;gap:12px;min-height:52px}
+.crumb{font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:center}.crumb a{color:var(--mute)}.crumb a:hover{color:var(--ink)}.crumb b{color:var(--ink);font-weight:500}
+.top-r{margin-left:auto;font-size:12px;color:var(--mute)}
+main{padding:22px 28px 64px;display:flex;flex-direction:column;gap:18px;max-width:1320px;width:100%}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.rail{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px;padding:10px 16px}.brand img{width:104px}.brand span,.nav-h,.nav.groups,.rail-foot{display:none}.nav{flex-direction:row;margin-left:auto}.topbar{position:static;padding:10px 16px}main{padding:16px 16px 48px}}
+</style>
+<div class="shell">
+<aside class="rail">
+ <div class="brand"><img alt="Launchbay Capital" src="data:image/png;base64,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"><span>Co-invest desk</span></div>
+ <nav class="nav"><div class="nav-h">Workspace</div>
+  <a href="#deals" id="n-deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 12h18M3 17h12"/></svg>Co-investments<span class="ct" id="c-deals"></span></a>
+  <a href="#investors" id="n-investors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14.5c1.5.6 2.6 2.1 3 4.5"/></svg>Investors<span class="ct" id="c-inv"></span></a>
+ </nav>
+ <nav class="nav groups" id="groups"></nav>
+ <div class="rail-foot"><div class="st" id="conn"><i></i><span>Connecting…</span></div><small id="who"></small><a href="#" data-a="sig" id="sigl" style="color:#9FD8D4;font-size:12px">My email signature</a><a href="#" id="sout" style="color:#9FD8D4;font-size:12px">Sign out</a></div>
+</aside>
+<div class="canvas">
+ <div class="topbar"><div class="crumb" id="crumb"></div><div class="top-r" id="asof"></div></div>
+ <main id="app"><div class="empty">Loading the shared deal desk…</div></main>
+</div></div>
+
+<style>
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--mute)}
+h1{font-size:clamp(24px,2.8vw,30px);font-weight:600;line-height:1.15;margin:2px 0 2px;color:var(--ink);letter-spacing:-.01em}
+h2{font-size:14px;font-weight:600;margin:0;color:var(--ink)}
+.sub{color:var(--mute);font-size:12.5px;margin:0}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 0;flex-wrap:wrap}
+.card-b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}.stack{display:flex;flex-direction:column;gap:16px}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+.kstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.kpi{padding:12px 16px;display:flex;flex-direction:column;gap:2px;text-align:left;width:100%;font:inherit;color:inherit;position:relative}
+.kpi .k{font-size:12px;color:var(--mute);font-weight:500;display:flex;align-items:center;gap:7px}.kpi .k i{width:8px;height:8px;border-radius:50%}
+.kpi .v{font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpi .c{font-size:11.5px;color:var(--mute)}.kpi .kx{position:absolute;right:12px;top:10px;font-size:11px;color:var(--mute)}button.kpi::after{content:'›';position:absolute;right:14px;bottom:10px;color:var(--mute);font-size:16px;transition:transform .15s}button.kpi:hover::after{transform:translateX(2px);color:var(--ink)}
+button.kpi{cursor:pointer;transition:border-color .15s}button.kpi:hover{border-color:var(--ink2)}button.kpi[aria-pressed=true]{border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn)}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:5px 11px;border-radius:6px;font-size:12.5px;font-weight:500;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.seg button:hover{background:var(--hover)}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btn-fg)}
+.seg .ct{font-size:11px;opacity:.7;font-variant-numeric:tabular-nums}.seg .dot{width:7px;height:7px;border-radius:50%}
+.field{height:34px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:0 10px;font-size:13px;color:var(--ink);width:240px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;font-weight:500;font-size:13px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink2)}.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-fg)}.btn.primary:hover{filter:brightness(1.1)}
+.btn.send{background:var(--coral);border-color:var(--coral);color:#fff}.btn.ghost{border-color:transparent;background:none;color:var(--mute)}.btn.ghost:hover{color:var(--bad)}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tw{overflow-x:auto}
+.tbl{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.tbl th{position:sticky;top:0;background:var(--raised);color:var(--mute);font-weight:500;text-align:left;padding:9px 12px;font-size:11.5px;white-space:nowrap;border-bottom:1px solid var(--line);z-index:1}
+.tbl th:first-child{border-top-left-radius:12px}.tbl th:last-child{border-top-right-radius:12px}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}.tbl tr:last-child td{border-bottom:0}
+.tbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--hover)}
+.tbl select{min-width:128px}.tbl input,.tbl select{height:30px;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:0 8px;font-size:12.5px;width:100%}
+.co{display:flex;align-items:center;gap:11px;min-width:0}.co .nm{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.co .sc{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:30ch}
+.av{--h:190;width:30px;height:30px;border-radius:8px;background:hsl(var(--h) 38% 92%);color:hsl(var(--h) 45% 28%);display:grid;place-items:center;font-weight:600;font-size:11px;flex:none}
+:root[data-theme=dark] .av{background:hsl(var(--h) 30% 22%);color:hsl(var(--h) 45% 82%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .av{background:hsl(var(--h) 30% 22%);color:hsl(var(--h) 45% 82%)}}
+.av.lg{width:54px;height:54px;border-radius:14px;font-size:19px}
+.pos{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--ink2);white-space:nowrap}.pos i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c,var(--mute))}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;color:var(--ink2);background:var(--surface)}.tag i{width:7px;height:7px;border-radius:50%}
+.clip{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch;color:var(--ink2);font-size:12.5px}
+.empty{padding:34px 20px;text-align:center;color:var(--mute);font-size:13px}.empty b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
+.note{font-size:12px;color:var(--mute)}
+.rec-h{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.rec-id{display:flex;gap:16px;align-items:flex-start;flex:1 1 380px}
+.tags{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px}.tags .tg{display:inline-flex;gap:6px;font-size:12px;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:3px 9px}.tags .tg b{font-weight:500;color:var(--mute)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:9px 12px;font-size:13px;font-weight:500;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:7px;align-items:center}
+.tabs button:hover{color:var(--ink)}.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--mint)}
+.tabs .ct{font-size:11px;color:var(--mute);background:var(--line2);border-radius:999px;padding:0 6px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute);font-weight:500}
+label input,label select,label textarea,.inp{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 10px;font-size:14px;color:var(--ink);width:100%}
+label textarea{height:auto;padding:10px;line-height:1.55;resize:vertical}
+.fields{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mute)}.fields button{font-size:11.5px;padding:2px 8px;border:1px dashed var(--line);background:none;border-radius:6px;cursor:pointer;color:var(--ink2)}
+.files{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.file{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px 4px 10px;background:var(--raised)}.file button{border:0;background:none;cursor:pointer;color:var(--mute);font-size:15px;line-height:1}
+.pick{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.pick label{flex-direction:row;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line2);color:var(--ink);font-size:13px;cursor:pointer;font-weight:400}.pick label:hover{background:var(--hover)}
+.pick label input{width:16px;height:16px;margin:0;flex:none;accent-color:#004862}.pick label.done{opacity:.6}.pick .who{flex:1;min-width:0}.pick .who b{font-weight:600}.pick .who span{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prev{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--surface);font-family:Aptos,Calibri,var(--f);font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.prev-s{font-weight:600;font-size:13.5px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line2)}
+.warn{font-size:12.5px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:8px 10px}
+.tbl td .co{min-width:0}button.lnk{background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;display:block;max-width:100%}button.lnk.nm{font-weight:600;color:var(--ink)}button.lnk.sc{font-size:11.5px;color:var(--mute)}button.lnk:hover{text-decoration:underline;text-underline-offset:3px;color:var(--link)}
+.dlg.wide{width:min(860px,100%)}.th-h{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}.th-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mails{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mail{border-bottom:1px solid var(--line2)}.mail:last-child{border-bottom:0}
+.mail>button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 10px;width:100%;text-align:left;background:var(--surface);border:0;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}.mail>button:hover{background:var(--hover)}
+.mail .dir{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;grid-row:span 2}.mail.in .dir{background:var(--mint-soft);color:var(--mint-ink)}.mail.out .dir{background:var(--line2);color:var(--ink2)}
+.mail .s{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mail .w{font-size:12px;color:var(--mute);white-space:nowrap}.mail .p{grid-column:2/4;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail .body{padding:4px 16px 16px 48px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);background:var(--surface);max-height:380px;overflow:auto}
+.mail .body a{font-size:12.5px}
+.flag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px 2px 7px;border-radius:999px;white-space:nowrap}.flag i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.flag.green{color:#1f7a52;background:light-dark(#E3F3EA,#13281C)}.flag.amber{color:light-dark(#9a6400,#f2b24c);background:light-dark(#FBF2DF,#2a2414)}.flag.red{color:light-dark(#c23a48,#ff8a95);background:light-dark(#FDE8EA,#2D1618)}.flag.grey{color:var(--mute);background:var(--line2)}
+.usd{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:6px;background:var(--surface);height:30px;padding:0 8px;width:100%;max-width:130px}.usd i{font-style:normal;color:var(--mute);font-size:12.5px}.usd input{border:0!important;background:none!important;height:28px!important;padding:0 4px!important;text-align:right;width:100%;min-width:0;font-variant-numeric:tabular-nums;outline:none}.usd:focus-within{outline:2px solid var(--mint);outline-offset:1px}
+.usd.lg{height:36px;border-radius:8px;max-width:none;padding:0 10px}.usd.lg input{font-size:14px;text-align:left}
+.rp{display:flex;flex-direction:column;gap:1px;font-size:12.5px;white-space:nowrap}.rp a{font-size:12px;font-weight:500}.rp-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:12.5px;white-space:nowrap}.rp-h a{font-size:12px;font-weight:500}.rp-t{font-size:12.5px;color:var(--ink2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.snip{font-size:12px;color:var(--mute);max-width:36ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:13px;z-index:40;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.ov{position:fixed;inset:0;background:rgba(3,20,28,.5);display:grid;place-items:center;z-index:30;padding:16px}
+.dlg{background:var(--surface);border-radius:14px;padding:20px 22px;width:min(640px,100%);max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:12px}
+.dlg h3{font-size:17px;font-weight:600;margin:0}
+.bar{height:6px;background:var(--line2);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint);width:0;transition:width .3s}
+@media(max-width:640px){.tbl.rsp{min-width:0!important}.field{width:100%}.tbl.rsp thead{display:none}.tbl.rsp tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line2)}.tbl.rsp td{border:0;padding:3px 12px 3px 8.5em;text-align:left;display:flow-root}.tbl.rsp td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--mute);font-size:11.5px}.tbl.rsp td:empty{display:none}}
+</style>
+<div id="ov"></div>
+<script src="https://alcdn.msauth.net/browser/2.39.0/js/msal-browser.min.js"></script>
+<script src="/lbc.js"></script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.tbl.rsp td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app'),SV='Microsoft 365';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const STAT=['Sent','Replied','Interested','Passed','Committed','Failed','Unclear'];
+const SCOL={Sent:'#8AA3AB',Replied:'#2F8FB0',Interested:'#63C6C0',Passed:'#B7C3C8',Committed:'#004862',Failed:'#E85261',Unclear:'#D9A23B'};
+const DCOL={Draft:'#B7C3C8',Live:'#63C6C0',Closed:'#004862'};
+const GCOL=['#63C6C0','#2F8FB0','#D9A23B','#8A6FB0','#E85261','#9CB8C0'];
+const S={inv:[],deals:[],rec:[],cur:null,sel:new Set(),tag:'',q:'',dfilter:'',tab:'',invLoaded:false,dealsLoaded:false,checking:false,busy:false};
+let db=null,mcp=null,user=null,assets=null,me=null,myName='',sigKey='',myEmail='',recUnsub=null,curRecDeal=null;
+
+const fmtD=s=>s?new Date(s.length===10?s+'T12:00':s).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'';
+const fmtDT=s=>s?new Date(s).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const money=n=>{n=+n||0;return n>=1e9?'$'+(+(n/1e9).toFixed(2))+'bn':n>=1e6?'$'+(+(n/1e6).toFixed(2))+'m':n>=1e3?'$'+Math.round(n/1e3)+'k':'$'+n};
+const toUSD=v=>{if(typeof v==='number')return v;const s=String(v??'');let n=parseFloat(s.replace(/[^\d.]/g,''));if(!n)return 0;if(/bn|b$/i.test(s))return n*1e9;if(/k/i.test(s))return n*1e3;return n<1000?n*1e6:n};
+const inM=v=>{const d=toUSD(v);return d?String(+(d/1e6).toFixed(3)):''};
+const first=n=>String(n||'').trim().split(/[\s,;]+/)[0]||'';
+const ini=s=>{const w=String(s||'?').replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/);return ((w[0]||'?')[0]+((w[1]||'')[0]||'')).toUpperCase()};
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const av=(s,cls='')=>`<span class="av ${cls}" style="--h:${hue(s)}">${esc(ini(s))}</span>`;
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),4200)};
+const conn=(m,on)=>{const c=$('#conn');c.classList.toggle('on',!!on);c.lastChild.textContent=m};
+const groups=()=>[...new Set(S.inv.flatMap(i=>i.tags||[]))].sort();
+const gcol=t=>GCOL[groups().indexOf(t)%GCOL.length]||'#8AA3AB';
+const gcount=t=>S.inv.filter(i=>(i.tags||[]).includes(t)).length;
+
+const OLD_SUBJ='Co-investment opportunity: {company} {round}';const DEF_SUBJ='Coinvestment Opportunity: {company}, {round}';
+const DEF_BODY='{first_name},\n\nLaunchbay Capital is offering a co-investment allocation in {company} ({round}).\n\nAdd two or three lines here on the company, the round, entry valuation and terms.\n\nMaterials: {link}\n\nWe are collecting indications by {deadline}. Happy to set up a call with the team.\n\nBest regards,';
+const DEF_FSUBJ='Re: {subject}';
+const DEF_FBODY='{first_name},\n\nFollowing up on the {company} co-investment I sent over. We are collecting indications by {deadline}. Let me know if you would like to take a look or set up a call.\n\nMaterials: {link}\n\nBest regards,';
+function vars(inv,d,extra={}){const t=s=>String(s||'').trim();return{first_name:first(inv.name),name:t(inv.name),firm:t(inv.firm),company:t(d.company),round:t(d.round),link:t(d.link),deadline:d.deadline?new Date(d.deadline+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'the deadline',allocation:t(d.alloc),sender_name:myName||'',...extra}}
+const fill=(t,v)=>{let s=String(t||'').replace(/(regards,|Best,|Thanks,)\s*\n\{sender_name\}\s*$/i,'$1');if(!v.link)s=s.split('\n').filter(l=>!l.includes('{link}')).join('\n');return s.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m).replace(/ +([).,])/g,'$1').replace(/^([^\n]*?), *$/,'$1').replace(/ {2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim()};
+const subj=(d)=>{const s=d.subject??DEF_SUBJ;return s===OLD_SUBJ?DEF_SUBJ:s};
+const withSig=b=>b+'\n\n'+(S.sig||myName||'');
+const FONT_DEF='font-family:Aptos,Aptos_EmbeddedFont,Aptos_MSFontService,Calibri,Helvetica,sans-serif;font-size:11pt;color:rgb(0,0,0)';
+function mailHtml(txt,token){const st=esc(S.font||FONT_DEF);const lk=l=>l.replace(/(https:\/\/[^\s<]+)/g,'<a href="$1">$1</a>').replace(/(^|[\s:])([\w.+-]+@[\w-]+\.[\w.]+)/g,'$1<a href="mailto:$2">$2</a>');
+  let out=txt.split('\n').map(l=>`<div style="${st}">${l.trim()?lk(esc(l)):'<br>'}</div>`).join('');
+  out+=`<div style="${st}"><br></div>`+(S.sigHtml||((S.sig||myName||'').split('\n').map(l=>`<div style="${st}">${l.trim()?lk(esc(l)):'<br>'}</div>`).join('')));
+  if(token)out+=`<img src="${location.origin}/api/o/${token}.gif" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">`;return '<html><body>'+out+'</body></html>'}
+function toHtml(txt){const lk=l=>l.replace(/(https:\/\/[^\s<]+)/g,'<a href="$1">$1</a>').replace(/(^|[\s:])([\w.+-]+@[\w-]+\.[\w.]+)/g,'$1<a href="mailto:$2">$2</a>');return txt.split('\n').map(l=>l.trim()?'<div>'+lk(esc(l))+'</div>':'<div><br></div>').join('')}
+
+/* ---------- routing ---------- */
+function route(){const h=location.hash.slice(1);S.cur=h.startsWith('deal-')?h.slice(5):null;S.view=h==='investors'?'investors':S.cur?'deal':'deals';
+  if(S.view!=='deal')S.tab='';if(S.cur!==curRecDeal)S.rf='';subRec();render()}
+addEventListener('hashchange',route);
+function subRec(){if(curRecDeal===S.cur)return;if(recUnsub){recUnsub();recUnsub=null}S.rec=[];curRecDeal=S.cur;S.sel.clear();
+  if(db&&S.cur){recUnsub=db.collection('deals/'+S.cur+'/r').onSnapshot(s=>{S.rec=s.docs.map(x=>({id:x.id,...x.data()}));syncStats();render()},e=>toast('Could not load the tracker: '+(e.message||e)))}}
+
+/* ---------- render ---------- */
+let pend=false,rq=0;app.addEventListener('focusout',()=>{if(pend)setTimeout(()=>{pend=false;render()},0)});
+function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderNow()})}
+function renderNow(){if(!db)return;const a=document.activeElement;if(a&&app.contains(a)&&(a.dataset.d||a.dataset.f)&&!S.busy){pend=true;return}
+  const keep=a&&a.id?[a.id,a.selectionStart,a.selectionEnd]:null;
+  rail();app.innerHTML=S.view==='investors'?vInvestors():S.view==='deal'?vDeal():vDeals();
+  if(keep){const e=document.getElementById(keep[0]);if(e){e.focus();try{e.setSelectionRange(keep[1],keep[2])}catch{}}}}
+function rail(){$('#n-deals').toggleAttribute('aria-current',S.view!=='investors');if(S.view!=='investors')$('#n-deals').setAttribute('aria-current','page');
+  $('#n-investors').toggleAttribute('aria-current',S.view==='investors');if(S.view==='investors')$('#n-investors').setAttribute('aria-current','page');
+  $('#c-deals').textContent=S.deals.length||'';$('#c-inv').textContent=S.inv.length||'';
+  const g=groups();$('#groups').innerHTML=g.length?`<div class="nav-h">Investor groups</div>`+g.map(t=>`<a href="#investors" data-g="${esc(t)}"${S.view==='investors'&&S.tag===t?' aria-current="page"':''}><span class="dot" style="background:${gcol(t)}"></span>${esc(t)}<span class="ct">${gcount(t)}</span></a>`).join(''):'';
+  const d=curDeal();$('#crumb').innerHTML=S.view==='investors'?'<b>Investors</b>':S.view==='deal'?`<a href="#deals">Co-investments</a> / <b>${esc(d?.company||'New co-investment')}</b>`:'<b>Co-investments</b>';
+  $('#asof').textContent='Updated '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}
+
+function kpi(k,v,c,col,btn,attr='df',cur=S.dfilter){const inner=`<span class="k">${col?`<i style="background:${col}"></i>`:''}${esc(k)}</span><span class="v">${v}</span>${c?`<span class="c">${esc(c)}</span>`:''}`;
+  return btn?`<button class="card kpi" data-${attr}="${esc(btn)}" aria-pressed="${cur===btn}">${inner}${cur===btn?'<span class="kx">Clear ×</span>':''}</button>`:`<div class="card kpi">${inner}</div>`}
+
+function vDeals(){if(!S.dealsLoaded)return '<div class="empty">Loading co-investments…</div>';
+  const all=[...S.deals].sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+  const f=S.dfilter;const rows=all.filter(d=>!f||(['Live','Draft','Closed'].includes(f)?(d.status||'Draft')===f:(d.stats||{})[f]>0));if(f==='amount'||f==='replied'||f==='interested'||f==='sent')rows.sort((a,b)=>((b.stats||{})[f]||0)-((a.stats||{})[f]||0));
+  const t=all.reduce((t,d)=>{const s=d.stats||{};t.s+=s.sent||0;t.r+=s.replied||0;t.i+=s.interested||0;t.a+=s.amount||0;return t},{s:0,r:0,i:0,a:0});
+  const n=st=>all.filter(d=>(d.status||'Draft')===st).length;
+  return `<div class="page-h"><div><div class="eyebrow">Deal distribution</div><h1>Co-investments</h1><p class="sub">Each deal goes out individually from the sender's Outlook; replies are tracked against it.</p></div><div class="actions"><button class="btn primary" data-a="newDeal">+ New co-investment</button></div></div>
+  <div class="kstrip">${kpi('Live',n('Live'),'Open to investors',DCOL.Live,'Live')}${kpi('Drafts',n('Draft'),'Not yet sent',DCOL.Draft,'Draft')}${kpi('Closed',n('Closed'),'Allocation done',DCOL.Closed,'Closed')}${kpi('Emails sent',t.s,'Across all deals',null,'sent')}${kpi('Replies',t.r,t.s?Math.round(t.r/t.s*100)+'% reply rate':'',null,'replied')}${kpi('Interested',t.i,'Interested or committed',null,'interested')}${kpi('Indicated',money(t.a),'Excluding passes',null,'amount')}</div>
+  <div class="card"><div class="tw">${rows.length?`<table class="tbl rsp"><thead><tr><th>Company</th><th>Status</th><th>Deadline</th><th class="n">Sent</th><th class="n">Replies</th><th class="n">Interested</th><th class="n">To chase</th><th class="n">Indicated</th><th>Created</th></tr></thead><tbody>${rows.map(d=>{const s=d.stats||{},st=d.status||'Draft';return `<tr class="click" data-go="deal-${esc(d.id)}"><td><div class="co">${av(d.company||'New')}<div><span class="nm">${esc(d.company||'Untitled')}</span><span class="sc">${esc([d.round,d.alloc].filter(Boolean).join(' · '))}</span></div></div></td><td><span class="pos" style="--c:${DCOL[st]}"><i></i>${esc(st)}</span></td><td>${esc(fmtD(d.deadline))||'<span class="note">—</span>'}</td><td class="n">${s.sent||0}</td><td class="n">${s.replied||0}</td><td class="n">${s.interested||0}</td><td class="n">${s.chase?`<span class="flag red"><i></i>${s.chase}</span>`:'<span class="note">0</span>'}</td><td class="n">${money(s.amount)}</td><td class="note">${esc(fmtD(d.createdAt))}</td></tr>`}).join('')}</tbody></table>`
+  :`<div class="empty"><b>${all.length?'No deals in this view':'No co-investments yet'}</b>${all.length?'Clear the filter above to see every deal.':'Start one with <b style="display:inline">New co-investment</b>.'}</div>`}</div></div>`}
+
+function vInvestors(){if(!S.invLoaded)return '<div class="empty">Loading investors…</div>';
+  const q=S.q.toLowerCase(),list=S.inv.filter(i=>(!S.tag||(i.tags||[]).includes(S.tag))&&(!q||[i.name,i.firm,i.email,(i.tags||[]).join(' '),i.notes].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.firm||a.name||'').localeCompare(b.firm||b.name||''));
+  const g=groups();
+  return `<div class="page-h"><div><div class="eyebrow">Directory</div><h1>Investors</h1><p class="sub">${S.inv.length} co-investors shared across the team.</p></div><div class="actions"><button class="btn" data-a="import">Import</button><button class="btn primary" data-a="addInv">+ Add investor</button></div></div>
+  <div class="toolbar"><div class="seg"><button data-tag="" aria-pressed="${!S.tag}">All <span class="ct">${S.inv.length}</span></button>${g.map(t=>`<button data-tag="${esc(t)}" aria-pressed="${S.tag===t}"><span class="dot" style="background:${gcol(t)}"></span>${esc(t)} <span class="ct">${gcount(t)}</span></button>`).join('')}</div><input class="field" id="invq" placeholder="Search name, firm, email" value="${esc(S.q)}"></div>
+  <div class="card"><div class="tw">${list.length?`<table class="tbl rsp"><thead><tr><th>Investor</th><th>Firm</th><th>Group</th><th>Notes</th><th></th></tr></thead><tbody>${list.slice(0,250).map(i=>`<tr><td><div class="co">${av(i.firm||i.name)}<div><span class="nm">${esc(i.name)}</span><span class="sc">${esc(i.email)}${i.cc?' · cc '+esc(i.cc):''}</span></div></div></td><td>${esc(i.firm)}</td><td>${(i.tags||[]).map(t=>`<span class="tag"><i style="background:${gcol(t)}"></i>${esc(t)}</span>`).join(' ')}</td><td><span class="clip" title="${esc(i.notes)}">${esc(i.notes)}</span></td><td class="n"><button class="btn sm" data-a="editInv" data-id="${esc(i.id)}">Edit</button></td></tr>`).join('')}</tbody></table>${list.length>250?`<p class="note" style="padding:10px 14px;margin:0;border-top:1px solid var(--line2)">Showing 250 of ${list.length}. Search or pick a group to narrow.</p>`:''}`
+  :`<div class="empty"><b>${S.inv.length?'No matches':'No investors yet'}</b>${S.inv.length?'Try another search or group.':'Add investors one by one, or use Import to paste a list or load the FundTrack export.'}</div>`}</div></div>`}
+
+function curDeal(){return S.deals.find(d=>d.id===S.cur)}
+function vDeal(){const d=curDeal();if(!d)return S.dealsLoaded?'<div class="empty"><b>Deal not found</b><a href="#deals">Back to co-investments</a></div>':'<div class="empty">Loading…</div>';
+  const st=d.stats||{},status=d.status||'Draft';const tab=S.tab||(S.rec.length?'track':'setup');
+  return `<div class="rec-h"><div class="rec-id">${av(d.company||'New','lg')}<div><div class="eyebrow">Co-investment</div><h1>${esc(d.company||'New co-investment')}</h1>
+   <div class="tags"><span class="tg"><b>Round</b>${esc(d.round||'—')}</span><span class="tg"><b>Allocation</b>${esc(d.alloc||'—')}</span><span class="tg"><b>Deadline</b>${esc(fmtD(d.deadline)||'—')}</span><span class="tg"><b>Materials</b>${d.link?'Linked':'Missing'}</span></div></div></div>
+   <div class="actions"><div class="seg">${['Draft','Live','Closed'].map(s=>`<button data-st="${s}" aria-pressed="${s===status}" title="${{Draft:'Being prepared, not yet sent',Live:'Open to investors; replies checked automatically',Closed:'Allocation closed; sending locked'}[s]}"><span class="dot" style="background:${DCOL[s]}"></span>${s}</button>`).join('')}</div><button class="btn ghost sm" data-a="delDeal">Delete</button></div></div>
+  <div class="kstrip">${kpi('Sent',st.sent||0,'Individual emails',null,'all','rf',S.rf)}${kpi('Opened',st.opened||0,st.sent?Math.round((st.opened||0)/st.sent*100)+'% open rate':'','#2F8FB0','opened','rf',S.rf)}${kpi('Replied',st.replied||0,st.sent?Math.round((st.replied||0)/st.sent*100)+'% reply rate':'',SCOL.Replied,'replied','rf',S.rf)}${kpi('Interested',st.interested||0,'Incl. committed',SCOL.Interested,'interested','rf',S.rf)}${kpi('Committed',st.committed||0,'',SCOL.Committed,'committed','rf',S.rf)}${kpi('Follow up',S.rec.filter(r=>flag(r).c==='red').length,S.rec.filter(r=>flag(r).c==='amber').length+' more going quiet',FLAG.red,'red','rf',S.rf)}${kpi('Indicated',money(st.amount),d.alloc?'of '+d.alloc+' available':'Excluding passes',null,'amount','rf',S.rf)}</div>
+  <div class="tabs" role="tablist"><button data-tab="track" aria-selected="${tab==='track'}">Tracker <span class="ct">${S.rec.length}</span></button><button data-tab="setup" aria-selected="${tab==='setup'}">Set up &amp; send</button></div>
+  ${tab==='track'?vTrack(d):vSetup(d)}`}
+
+const RF={all:()=>true,replied:r=>r.replyAt||['Replied','Interested','Committed','Passed'].includes(r.status),interested:r=>['Interested','Committed'].includes(r.status),committed:r=>r.status==='Committed',amount:r=>toUSD(r.amount)>0&&r.status!=='Passed',opened:r=>!!r.openedAt,red:r=>flag(r).c==='red',amber:r=>flag(r).c==='amber'};
+function vTrack(d){const FO={red:0,amber:1,green:2,grey:3};const recs=S.rec.filter(RF[S.rf||'all']||RF.all).sort((a,b)=>FO[flag(a).c]-FO[flag(b).c]||(b.replyAt||b.sentAt||'').localeCompare(a.replyAt||a.sentAt||''));
+  return `<div class="card"><div class="card-h"><div><h2>Investor tracker</h2><p class="sub">Replies are picked up automatically from the sender's inbox every few minutes while the desk is open.</p></div><div class="actions"><span class="note">${S.checking?'Checking your inbox…':S.lastCheck?'Inbox checked '+S.lastCheck.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'Checks your inbox automatically'}</span><button class="btn sm" data-a="check" title="Check now" ${S.checking?'disabled':''}>↻ Check now</button><button class="btn primary" data-a="follow" ${S.rec.length&&(d.status||'Draft')!=='Closed'?'':'disabled'} ${(d.status||'Draft')==='Closed'?'title="Deal is closed"':''}>Send follow-up</button></div></div>
+  <div class="card-b" style="padding:12px 0 0"><div class="tw">${S.rf&&S.rf!=='all'?`<div class="note" style="padding:0 16px 10px">Showing ${recs.length} of ${S.rec.length} · <a href="#" data-rfclear="1">Show all</a></div>`:''}${recs.length?`<table class="tbl rsp" style="min-width:1120px;table-layout:fixed"><thead><tr><th>Investor</th><th style="width:150px">Flag</th><th style="width:150px">Last email / opens</th><th style="width:150px">Reply</th><th style="width:150px">Status</th><th style="width:150px">Amount</th><th style="width:200px">Note</th></tr></thead><tbody>${recs.map(r=>`<tr><td><div class="co">${av(r.firm||r.name)}<div style="min-width:0"><button class="lnk nm" data-thread="${esc(r.id)}" title="Emails with ${esc(r.name)}">${esc(r.name)}</button><button class="lnk sc" data-thread="${esc(r.id)}" data-scope="firm" title="All emails with ${esc(r.firm)}">${esc(r.firm)}</button></div></div></td><td>${flagPill(r)}</td><td class="note"><div style="white-space:nowrap">${esc(fmtDT(r.sentAt))}</div>${(r.follow||[]).length?`<div style="white-space:nowrap">+${r.follow.length} follow-up${r.follow.length>1?'s':''} · ${esc(fmtD(r.follow[r.follow.length-1]))}</div>`:''}${r.openedAt?`<div style="white-space:nowrap;color:#2F8FB0" title="First opened ${esc(fmtDT(r.openedAt))}">Opened${r.opens>1?' '+r.opens+'×':''} · ${esc(fmtD(r.lastOpenAt||r.openedAt))}</div>`:''}</td>
+  <td>${r.replyAt?`<div class="rp" title="${esc(r.replySnippet)}"><b>${esc(fmtDT(r.replyAt))}</b>${/^https:\/\//.test(r.replyLink||'')?`<a href="${esc(r.replyLink)}" target="_blank" rel="noopener">Open in Outlook ↗</a>`:''}</div>`:r.error?`<div class="snip" style="color:var(--bad)">${esc(r.error)}</div>`:'<span class="note">No reply yet</span>'}</td>
+  <td><select data-f="status" data-id="${esc(r.id)}" style="border-left:3px solid ${SCOL[r.status]||'#8AA3AB'}">${STAT.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></td>
+  <td><span class="usd"><i>$</i><input data-f="amount" data-id="${esc(r.id)}" inputmode="decimal" value="${esc(inM(r.amount))}" placeholder="0" aria-label="Amount in millions of dollars"><i>m</i></span></td>
+  <td style="min-width:180px"><input data-f="note" data-id="${esc(r.id)}" value="${esc(r.note||'')}" placeholder="Add note"></td></tr>`).join('')}</tbody></table>`:'<div class="empty"><b>Nothing sent yet</b>Open <b style="display:inline">Set up &amp; send</b> to choose investors.</div>'}</div></div></div>`}
+
+function vSetup(d){const recBy=Object.fromEntries(S.rec.map(r=>[r.id,r])),g=groups();
+  const q=S.q.toLowerCase(),pool=S.inv.filter(i=>(!S.tag||(i.tags||[]).includes(S.tag))&&(!q||[i.name,i.firm,i.email].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.firm||a.name||'').localeCompare(b.firm||b.name||''));
+  const pv=S.inv.find(i=>S.sel.has(i.id))||{name:'Dana Levi',firm:'Example Partners'};const v=vars(pv,d);
+  return `<div class="grid2"><div class="stack">
+  <div class="card"><div class="card-h"><h2>Deal</h2></div><div class="card-b"><div class="form">
+   <label>Company<input data-d="company" value="${esc(d.company)}"></label><label>Round / instrument<input data-d="round" value="${esc(d.round)}" placeholder="Series C, SPV"></label>
+   <label>Allocation available<span class="usd lg"><i>$</i><input data-d="alloc" data-m="1" inputmode="decimal" value="${esc(inM(d.alloc))}" placeholder="0"><i>m</i></span></label><label>Indication deadline<input type="date" data-d="deadline" value="${esc(d.deadline)}"></label></div>
+   <label>Materials link (optional: DocSend, Drive, SharePoint), included in the email<input data-d="link" value="${esc(d.link)}" placeholder="https://docsend.com/view/…"></label>
+   <div><div style="font-size:12px;color:var(--mute);font-weight:500;margin-bottom:6px">Files: ticked files are attached to every email; untick to keep a file internal</div><div class="files">${(d.files||[]).map(f=>`<span class="file"><input type="checkbox" data-att="${esc(f.id)}" ${f.attach!==false?'checked':''} title="Attach to emails" style="accent-color:#004862"><a href="#" data-file="${esc(f.id)}" data-fname="${esc(f.name)}">${esc(f.name)}</a><span class="note">${f.size?Math.max(1,Math.round(f.size/1024))+' KB':''}</span><button data-a="rmFile" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join('')}
+   ${assets?`<label class="btn sm" style="flex-direction:row;color:var(--ink);font-weight:500">Upload file<input type="file" id="upl" multiple hidden></label>`:'<span class="note">Uploads unavailable.</span>'}</div></div></div></div>
+  <div class="card"><div class="card-h"><h2>Email</h2></div><div class="card-b">
+   <label>Subject<input data-d="subject" value="${esc(subj(d))}"></label>
+   <label>Body<textarea data-d="body" rows="12">${esc(d.body??DEF_BODY)}</textarea></label>
+   <div class="fields">Merge fields ${['first_name','firm','company','round','allocation','deadline','link','sender_name'].map(f=>`<button data-ins="{${f}}">{${f}}</button>`).join('')}</div></div></div>
+  </div><div class="stack">
+  <div class="card"><div class="card-h"><h2>Send to <span class="note" style="font-weight:400">${S.sel.size} selected</span></h2><button class="btn sm" data-a="addInv">+ Add investor</button></div><div class="card-b">
+   ${S.inv.length?`<div class="seg" style="align-self:flex-start"><button data-tag="" aria-pressed="${!S.tag}">All <span class="ct">${S.inv.length}</span></button>${g.map(t=>`<button data-tag="${esc(t)}" aria-pressed="${S.tag===t}"><span class="dot" style="background:${gcol(t)}"></span>${esc(t)} <span class="ct">${gcount(t)}</span></button>`).join('')}</div>
+   <div class="toolbar"><input class="field" id="pq" placeholder="Search investors" value="${esc(S.q)}"><div class="actions"><button class="btn sm" data-a="selAll">Select all not yet sent</button><button class="btn sm ghost" data-a="selNone">Clear</button></div></div>
+   ${pool.length>300?`<p class="note" style="margin:0">${pool.length} match; showing the first 300. Search to narrow, or use Select all.</p>`:''}
+   <div class="pick">${pool.slice(0,300).map(i=>{const r=recBy[i.id];return `<label class="${r?'done':''}"><input type="checkbox" data-sel="${esc(i.id)}" ${S.sel.has(i.id)?'checked':''}>${av(i.firm||i.name)}<span class="who"><b>${esc(i.name)}</b> <span>${esc(i.firm)} · ${esc(i.email)}</span></span>${r?`<span class="pos" style="--c:${SCOL[r.status]}"><i></i>${esc(r.status)}</span>`:''}</label>`}).join('')||'<div class="empty">No match.</div>'}</div>
+   ${(d.status||'Draft')==='Closed'?'<div class="warn">This deal is closed. Set it back to Live to send to more investors.</div>':`<button class="btn primary" style="height:40px" data-a="review" ${S.sel.size?'':'disabled'}>Review and send to ${S.sel.size} investor${S.sel.size===1?'':'s'}</button>`}`
+   :`<div class="empty"><b>No investors yet</b><a href="#investors">Add investors</a></div>`}</div></div>
+  <div class="card"><div class="card-h"><h2>Preview</h2><span class="note">as ${esc(pv.name)}</span></div><div class="card-b"><div class="prev"><div class="prev-s">${esc(fill(subj(d),v))}</div>${esc(withSig(fill(d.body??DEF_BODY,v)))}</div><div class="note" style="margin-top:-4px">Signature: ${S.sigHtml?'yours, from Outlook':S.sig?'plain text':'name only'}${(d.files||[]).some(f=>f.attach!==false)?' · '+(d.files||[]).filter(f=>f.attach!==false).length+' attachment(s)':''} · <a href="#" data-a="sig">Edit signature</a></div>
+   ${!d.link?'<div class="warn">No materials link yet: {link} will be blank.</div>':''}</div></div>
+  </div></div>`}
+
+/* ---------- writes ---------- */
+async function saveDeal(patch){const d=curDeal();if(!d)return;Object.assign(d,patch);try{await db.doc('deals/'+d.id).update(patch)}catch(e){toast('Not saved: '+(e.message||e))}}
+async function saveRec(id,patch){try{await db.doc('deals/'+S.cur+'/r/'+id).update(patch)}catch(e){toast('Not saved: '+(e.message||e))}}
+let statT;function syncStats(){clearTimeout(statT);statT=setTimeout(()=>{const d=curDeal();if(!d)return;const s=calcStats(S.rec);if(JSON.stringify(s)!==JSON.stringify(d.stats||{}))saveDeal({stats:s})},600)}
+
+/* ---------- dialogs ---------- */
+const ov=$('#ov');const closeOv=()=>ov.innerHTML='';
+function dlg(html){ov.innerHTML=`<div class="ov"><div class="dlg" role="dialog" aria-modal="true">${html}</div></div>`;ov.querySelector('input,textarea,button')?.focus()}
+ov.addEventListener('click',e=>{if(e.target.classList.contains('ov')&&!S.busy)closeOv()});
+function invForm(i={}){dlg(`<h3>${i.id?'Edit investor':'Add investor'}</h3><form id="invf" style="display:flex;flex-direction:column;gap:12px"><div class="form"><label>Name<input name="name" required value="${esc(i.name)}"></label><label>Firm<input name="firm" value="${esc(i.firm)}"></label><label>Email<input name="email" type="email" required value="${esc(i.email)}"></label><label>CC (optional)<input name="cc" value="${esc(i.cc)}" placeholder="analyst@firm.com"></label></div>
+  <label>Groups, comma separated<input name="tags" value="${esc((i.tags||[]).join(', '))}" placeholder="Existing LPs"></label><label>Notes<textarea name="notes" rows="3">${esc(i.notes)}</textarea></label>
+  <div class="actions" style="justify-content:space-between">${i.id?`<button type="button" class="btn ghost" data-a="delInv" data-id="${esc(i.id)}">Delete</button>`:'<span></span>'}<span class="actions"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn primary">Save</button></span></div></form>`);
+  $('#invf').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const id=i.id||uid();
+   const rec={id,name:f.name.trim(),firm:f.firm.trim(),email:f.email.trim().toLowerCase(),cc:f.cc.trim(),tags:f.tags.split(',').map(t=>t.trim()).filter(Boolean),notes:f.notes.trim(),updatedAt:new Date().toISOString()};
+   if(!i.id&&S.inv.some(x=>x.email===rec.email)){toast('That email is already on the list.');return}
+   try{await db.doc('investors/'+id).set({...i,...rec});if(!i.id&&S.view==='deal'){S.sel.add(id);S.tag='';S.q=''}closeOv();render();if(!i.id)toast(rec.name+' added'+(S.view==='deal'?' and selected.':'.'))}catch(err){toast('Not saved: '+(err.message||err))}}}
+function importDlg(){dlg(`<h3>Import investors</h3><p class="sub">Paste from Excel or a CSV, one investor per line: <b>name, firm, email, groups</b> (groups separated by semicolons). Existing emails are updated, not duplicated.</p>
+  <textarea id="imp" rows="8" class="inp" style="height:auto;padding:10px" placeholder="Dana Levi, Example Partners, dana@example.com, Existing LPs"></textarea><div class="actions"><label class="btn sm" style="flex-direction:row;color:var(--ink)">Choose CSV file<input type="file" id="impf" accept=".csv,.txt" hidden></label><span class="note" id="impn"></span></div>
+  <div class="bar" id="sbar" hidden><i></i></div><p class="note" id="slog" style="margin:0"></p>
+  <div class="actions" style="justify-content:space-between"><button class="btn" data-a="seed" id="seedb">Load FundTrack export (10 Dec)</button><span class="actions"><button class="btn" data-a="close">Cancel</button><button class="btn primary" data-a="doImport">Import</button></span></div>`);
+  $('#impf').onchange=async e=>{const f=e.target.files[0];if(f){$('#imp').value=await f.text();$('#impn').textContent=f.name}}}
+async function loadSeed(){const b=$('#seedb'),log=$('#slog');b.disabled=true;S.busy=true;log.textContent='Loading the FundTrack export…';
+  try{const r=await LBC.seed();log.textContent=`Done: ${r.added} investors added; ${r.total-r.added} were already on the list.`}catch(e){log.textContent='Could not load: '+(e.message||e)}S.busy=false;b.disabled=false}
+function parseCSVLine(l){const out=[];let cur='',q=false;for(const ch of l){if(ch==='"'){q=!q}else if((ch===','||ch==='\t')&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(s=>s.trim())}
+async function doImport(){const lines=$('#imp').value.split(/\r?\n/).filter(l=>l.trim());let n=0,u=0,bad=0;
+  for(const l of lines){const c=parseCSVLine(l);const ei=c.findIndex(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));if(ei<0){if(!/email/i.test(l))bad++;continue}
+   const email=c[ei].toLowerCase(),ex=S.inv.find(x=>x.email===email),rest=c.filter((_,k)=>k!==ei);
+   const rec={id:ex?.id||uid(),name:rest[0]||ex?.name||email,firm:rest[1]||ex?.firm||'',email,cc:ex?.cc||'',tags:(rest[2]?rest[2].split(/;|\|/).map(t=>t.trim()).filter(Boolean):ex?.tags)||[],notes:ex?.notes||'',updatedAt:new Date().toISOString()};
+   try{await db.doc('investors/'+rec.id).set(rec);ex?u++:n++}catch{bad++}}
+  closeOv();toast(`${n} added, ${u} updated${bad?`, ${bad} lines skipped`:''}.`)}
+
+function sigDlg(){dlg(`<h3>My signature</h3><p class="sub">Taken from your most recent sent emails in Outlook, with its formatting, and added under the sign-off on every email you send from the desk.</p>
+  ${S.sigHtml?`<iframe sandbox="" title="Signature preview" style="border:1px solid var(--line);border-radius:10px;width:100%;height:170px;background:#fff" srcdoc="${esc('<base target=_blank><body style=margin:12px>'+S.sigHtml)}"></iframe>`:'<div class="warn">No signature captured yet.</div>'}
+  <details><summary class="note" style="cursor:pointer">Use a plain-text signature instead</summary><textarea id="sigt" rows="6" class="inp" style="height:auto;padding:10px;line-height:1.5;margin-top:8px">${esc(S.sig||myName||'')}</textarea><div class="actions" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-a="sigSave">Save plain text</button></div></details>
+  <div class="actions" style="justify-content:flex-end"><button class="btn" data-a="close">Close</button><button class="btn primary" data-a="sigRefresh">Refresh from Outlook</button></div>`)}
+async function sigSave(){const t=$('#sigt').value.trim();if(!sigKey)return;try{await db.doc('signatures/'+sigKey).set({key:sigKey,text:t,html:'',font:S.font||'',updatedAt:new Date().toISOString(),source:'manual'});S.sig=t;S.sigHtml='';closeOv();render();toast('Signature saved.')}catch(e){toast('Not saved: '+(e.message||e))}}
+async function loadSig(){if(!mcp)return;try{const r=await mcp.callTool(SV,'get_me',{});const p=r.payload||{};const em=String(p.mail||p.userPrincipalName||'').toLowerCase();if(!em)return;myEmail=em;sigKey=em.replace(/[^a-z0-9]/g,'_');if(!myName)myName=p.displayName||'';
+  db.doc('signatures/'+sigKey).onSnapshot(s=>{if(s.exists){const x=s.data();S.sig=x.text||'';S.sigHtml=x.html||'';S.font=x.font||'';render()}else if(!S.sigTried){S.sigTried=true;refreshSig(true)}},()=>{})}catch(e){}}
+async function refreshSig(silent){try{const c=await LBC.captureSignature();if(!c){if(!silent)toast('No signature found in your recent sent emails.');return}await db.doc('signatures/'+sigKey).set({key:sigKey,html:c.html,text:c.text.trim(),font:c.font,updatedAt:new Date().toISOString(),source:'outlook'});S.sigHtml=c.html;S.sig=c.text.trim();S.font=c.font;render();if(!silent){closeOv();toast('Signature updated from your Outlook.')}}catch(e){if(!silent)toast('Could not read your sent emails: '+(e.message||e))}}
+const FREE=/^(gmail|googlemail|hotmail|outlook|live|yahoo|icloud|me|mac|aol|proton|protonmail|yandex|mail|gmx|web|msn)\./i;
+const domOf=e=>String(e||'').split('@')[1]||'';
+async function threadDlg(rid,scope0){const r=S.rec.find(x=>x.id===rid);const d=curDeal();if(!r)return;
+  const dom=domOf(r.email).toLowerCase(),firmOK=dom&&!FREE.test(dom);let scope=scope0==='firm'&&firmOK?'firm':'person',mode='deal';const cache={},err={};
+  const co=String(d?.company||'').trim().toLowerCase(),inDeal=m=>co&&String(m.subject||'').toLowerCase().includes(co);
+  const people=()=>{const set=new Map();for(const i of S.inv)if(domOf(i.email).toLowerCase()===dom)set.set(i.email,i.name);for(const x of S.rec)if(domOf(x.email).toLowerCase()===dom)set.set(x.email,x.name);return set};
+  const head=()=>`<div class="th-h"><div class="co">${av(r.firm||r.name,'lg')}<div><h3>${scope==='firm'?esc(r.firm||dom):esc(r.name)}</h3><span class="sc" style="max-width:none">${scope==='firm'?'Everyone @'+esc(dom):esc(r.firm)+' · '+esc(r.email)}</span>
+    <div class="th-meta" style="margin-top:8px">${flagPill(r)}<span class="tag">${esc(r.status)}</span>${toUSD(r.amount)?`<span class="tag">${money(toUSD(r.amount))} indicated</span>`:''}${(r.follow||[]).length?`<span class="tag">${r.follow.length} follow-up${r.follow.length>1?'s':''}</span>`:''}</div>${r.note?`<p class="sub" style="margin-top:6px">Note: ${esc(r.note)}</p>`:''}</div></div><button class="btn sm" data-a="close">Close</button></div>`;
+  const view=()=>{const ms=cache[scope]||[];return mode==='deal'?ms.filter(inDeal):ms};
+  const list=()=>{const ms=cache[scope];
+    const tb=`<div class="toolbar"><div class="actions"><div class="seg"><button data-sc="person" aria-pressed="${scope==='person'}">${esc(first(r.name)||'Person')}</button><button data-sc="firm" aria-pressed="${scope==='firm'}" ${firmOK?'':'disabled title="Personal email domain: no firm view"'}>${esc(r.firm||'Institution')}${firmOK?` <span class="ct">@${esc(dom)}</span>`:''}</button></div>
+      <div class="seg"><button data-tm="deal" aria-pressed="${mode==='deal'}">This deal <span class="ct">${ms?ms.filter(inDeal).length:'…'}</span></button><button data-tm="all" aria-pressed="${mode==='all'}">All emails <span class="ct">${ms?ms.length:'…'}</span></button></div></div><span class="note">From your Outlook · newest first</span></div>`;
+    if(err[scope])return tb+`<div class="warn">${esc(err[scope])}</div>`;if(!ms)return tb+'<div class="empty">Loading emails from your Outlook…</div>';
+    const v=view();const pp=people();
+    return tb+(v.length?`<div class="mails">${v.map((m,i)=>{const fromE=String(m.sender).toLowerCase(),inb=fromE!==myEmail&&domOf(fromE).toLowerCase()===dom&&(scope==='firm'||fromE===r.email);const who=inb?(pp.get(fromE)||m.senderName||fromE).split(/[,;]/)[0]:'You';
+      const to=scope==='firm'&&!inb?(m.recipients||[]).filter(x=>domOf(x).toLowerCase()===dom).map(x=>(pp.get(String(x).toLowerCase())||x).split(/[,;]/)[0]).join(', '):'';
+      return `<div class="mail ${inb?'in':'out'}"><button data-mi="${i}"><span class="dir" title="${inb?'From them':'From you'}">${inb?'←':'→'}</span><span class="s">${esc(m.subject||'(no subject)')}</span><span class="w">${esc(who)}${to?' → '+esc(to):''} · ${esc(fmtDT(m.receivedDateTime))}</span><span class="p">${esc(String(m.summary||'').replace(/You don't often get email from[^\n]*/,'').replace(/\s+/g,' ').trim())}</span></button><div class="body" hidden></div></div>`}).join('')}</div>`:`<div class="empty">No emails in this view.${mode==='deal'?' Try <b style="display:inline">All emails</b>.':''}</div>`)};
+  const paint=()=>{const b=ov.querySelector('.dlg');if(!b)return;b.innerHTML=head()+list();
+    b.querySelectorAll('[data-tm]').forEach(x=>x.onclick=()=>{mode=x.dataset.tm;paint()});
+    b.querySelectorAll('[data-sc]').forEach(x=>x.onclick=()=>{if(x.disabled)return;scope=x.dataset.sc;load()});
+    const cur=view();
+    b.querySelectorAll('.mail>button').forEach(x=>x.onclick=async()=>{const box=x.nextElementSibling;if(!box.hidden){box.hidden=true;return}box.hidden=false;const m=cur[+x.dataset.mi];
+      const link=/^https:\/\//.test(m.webLink||'')?`<a href="${esc(m.webLink)}" target="_blank" rel="noopener">Open in Outlook ↗</a>\n\n`:'';
+      if(box.dataset.done)return;box.textContent='Loading…';
+      try{const res=await mcp.callTool(SV,'read_resource',{uri:m.uri},{cache:{staleTime:6e5,gcTime:6e5}});const p=res.payload||{};const c=p.body?.content||'';
+        const txt=p.body?.contentType==='html'?(new DOMParser().parseFromString(c.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(div|p|tr|li|h[1-6]|blockquote)>/gi,'\n'),'text/html').body.textContent||''):c;
+        box.innerHTML=link+esc(String(txt).replace(/\n{3,}/g,'\n\n').trim());box.dataset.done=1}
+      catch(e){box.innerHTML=link+esc(m.summary||'')+(e?.code==='not_in_manifest'||e?.code==='approval_required'?'\n\n(Allow Outlook access for the full text.)':'')}})};
+  const q=a=>mcp.callTool(SV,'outlook_email_search',{...a,limit:25},{cache:{staleTime:6e4,gcTime:6e5}}).then(items).catch(e=>{if(STOP[e?.code])throw e;return[]});
+  const dedupe=arr=>{const seen=new Set();return arr.filter(m=>{const k=m.internetMessageId||((m.subject||'')+'|'+(m.sentDateTime||m.receivedDateTime));if(seen.has(k))return false;seen.add(k);return true}).sort((x,y)=>String(y.receivedDateTime).localeCompare(String(x.receivedDateTime)))};
+  async function load(){paint();if(cache[scope]||err[scope]){paint();return}
+    try{let res;if(scope==='person'){res=await Promise.all([q({sender:r.email}),q({recipient:r.email})])}
+      else{const emails=[...people().keys()].slice(0,8);res=await Promise.all([q({sender:dom}),...emails.map(e=>q({recipient:e}))])}
+      let all=dedupe(res.flat());if(scope==='person')all=all.filter(m=>String(m.sender).toLowerCase()===r.email||(m.recipients||[]).map(x=>String(x).toLowerCase()).includes(r.email)||!m.recipients);
+      else all=all.filter(m=>domOf(m.sender).toLowerCase()===dom||(m.recipients||[]).some(x=>domOf(x).toLowerCase()===dom)||!m.recipients);
+      cache[scope]=all;if(mode==='deal'&&!all.some(inDeal))mode='all'}
+    catch(e){err[scope]=STOP[e?.code]||'Could not load emails.'}paint()}
+  dlg('');ov.querySelector('.dlg').classList.add('wide');
+  if(!mcp){err[scope]=STOP.not_granted;paint();return}load()}
+/* ---------- Outlook ---------- */
+const STOP={needs_reauth:'Your Microsoft sign-in has expired. Sign in again and retry.',server_not_connected:'Microsoft 365 is not connected for you. Add it in claude.ai Settings → Connectors.',selection_required:'Choose which Microsoft 365 connection this page should use (claude.ai will ask), then try again.',not_in_manifest:'Outlook access is turned off for this page. Allow Microsoft 365 for it and try again.',approval_required:'Outlook needs your approval for this page. Press the button again and choose Allow.',blocked_by_policy:'Sending from Outlook is unavailable for your account on this page.',not_granted:'This view cannot use your connectors. Open the app on claude.ai.',capability_disabled:'This view cannot use your connectors. Open the app on claude.ai.',held_export:'Connectors cannot run on this copy of the app.'};
+function reviewDlg(follow){const d=curDeal();const base=follow?S.rec.filter(r=>['red','amber'].includes(flag(r).c)&&r.status!=='Failed').map(r=>r.id):[...S.sel];
+  const sj=follow?(d.fsubject??DEF_FSUBJ):subj(d),body=follow?(d.fbody??DEF_FBODY):(d.body??DEF_BODY);
+  const list=follow?S.rec:S.inv.filter(i=>S.sel.has(i.id));
+  dlg(`<h3>${follow?'Follow-up':'Send'}: ${esc(d.company)}</h3>
+  ${follow?`<label>Subject<input id="fs" value="${esc(sj)}"></label><label>Body<textarea id="fb" rows="8">${esc(body)}</textarea></label><p class="note" style="margin:0">{subject} is the original subject line. Ticked by default: everyone flagged red or amber.</p>`:`<div class="prev-s" style="border:0;margin:0;padding:0">${esc(fill(sj,vars(list[0]||{},d)))}</div>`}
+  <div class="pick" style="max-height:260px">${list.map(i=>`<label><input type="checkbox" data-r="${esc(i.id)}" ${follow?(base.includes(i.id)?'checked':''):'checked'}>${av(i.firm||i.name)}<span class="who"><b>${esc(i.name)}</b> <span>${esc(i.firm)} · ${esc(i.email)}</span></span>${follow?flagPill(i):''}</label>`).join('')}</div>
+  ${!d.link?'<div class="warn">There is no materials link on this deal yet.</div>':''}
+  <div class="bar" id="pbar" hidden><i></i></div><p class="note" id="plog" style="margin:0"></p>
+  <div class="actions" style="justify-content:flex-end"><button class="btn" data-a="close" id="pcancel">Cancel</button><button class="btn send" id="pgo">Send now from my Outlook</button></div>`);
+  $('#pgo').onclick=()=>runSend(follow)}
+async function runSend(follow){const d=curDeal();if(!mcp){toast(STOP.not_granted);return}
+  const ids=[...ov.querySelectorAll('[data-r]:checked')].map(x=>x.dataset.r);if(!ids.length){toast('Tick at least one investor.');return}
+  if(follow)await saveDeal({fsubject:$('#fs').value,fbody:$('#fb').value});
+  const subjT=follow?d.fsubject:(subj(d)),bodyT=follow?d.fbody:(d.body??DEF_BODY);
+  S.busy=true;$('#pgo').disabled=true;$('#pcancel').disabled=true;$('#pbar').hidden=false;const bar=$('#pbar i'),log=$('#plog');let ok=0,fail=0,stopped=false;
+  if(!follow&&d.status!=='Live'&&d.status!=='Closed')saveDeal({status:'Live'});
+  for(const [k,id] of ids.entries()){
+    const inv=S.inv.find(x=>x.id===id)||S.rec.find(x=>x.id===id),r=S.rec.find(x=>x.id===id);
+    const v=vars(inv,d,{subject:r?.subject||fill(subj(d),vars(inv,d))});
+    const subject=fill(subjT,v).slice(0,255),token=(uid()+uid()).replace(/[^\w]/g,'');
+    const atts=(d.files||[]).filter(f=>f.attach!==false).map(f=>({fileId:f.id,name:f.name,contentType:f.type||''}));
+    const input={to:[inv.email],subject,body:mailHtml(fill(bodyT,v),token),bodyType:'html',attachments:follow?[]:atts};
+    await db.doc('opens/'+token).set({path:'deals/'+d.id+'/r/'+id,sentAt:new Date().toISOString()}).catch(()=>{});
+    const cc=(S.inv.find(x=>x.id===id)?.cc||'').split(/[,;\s]+/).filter(x=>x.includes('@'));if(cc.length)input.cc=cc;
+    log.textContent=`Sending ${k+1} of ${ids.length}: ${inv.name}`;const now=new Date().toISOString();
+    try{await mcp.callTool(SV,'outlook_send_mail',input,{cache:false});ok++;
+      if(follow)await saveRec(id,{follow:[...(r?.follow||[]),now],lastFollowBy:me});
+      else await db.doc('deals/'+d.id+'/r/'+id).set({id,name:inv.name,firm:inv.firm||'',email:inv.email,status:'Sent',sentAt:now,sentBy:me,subject,follow:[],replyAt:'',replySnippet:'',replyLink:'',amount:'',note:r?.note||'',error:''});
+    }catch(e){const c=e?.code;if(STOP[c]){log.textContent=STOP[c]+(ok?` ${ok} sent before stopping.`:'');stopped=true;break}
+      fail++;const unclear=c==='server_unavailable'||c==='upstream_error'||c==='cancelled';
+      const msg=unclear?'Outcome unclear: check your Sent Items before resending.':'Not sent: '+(e?.message||c||'error');
+      if(!follow)await db.doc('deals/'+d.id+'/r/'+id).set({id,name:inv.name,firm:inv.firm||'',email:inv.email,status:unclear?'Unclear':'Failed',sentAt:unclear?now:'',sentBy:me,subject,follow:[],replyAt:'',replySnippet:'',replyLink:'',amount:'',note:'',error:msg}).catch(()=>{});
+      else toast(inv.name+': '+msg)}
+    bar.style.width=((k+1)/ids.length*100)+'%';await sleep(1100)}
+  S.busy=false;S.sel.clear();S.tab='track';
+  if(!stopped&&!fail){closeOv();toast(`Sent to ${ok} investor${ok===1?'':'s'}.`);render();return}
+  if(!stopped)log.textContent=`Done: ${ok} sent, ${fail} need attention (see tracker).`;
+  $('#pcancel').disabled=false;$('#pcancel').textContent='Close';render()}
+function items(res){const out=[],seen=new Set();const push=o=>{if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(push);return}if(o.receivedDateTime&&o.sender){if(!seen.has(o.id)){seen.add(o.id);out.push(o)}return}['messages','results','value','items'].forEach(k=>o[k]&&push(o[k]))};
+  push(res?.structuredContent);push(res?.payload);for(const b of res?.content||[])if(b.type==='text'){try{push(JSON.parse(b.text))}catch{b.text.split(/(?<=\})\s*(?=\{")/).forEach(p=>{try{push(JSON.parse(p))}catch{}})}}return out}
+const DAY=864e5,FLAG={green:'#2E9E6B',amber:'#E0A23B',red:'#E85261',grey:'#B7C3C8'};
+function flag(r){if(r.status==='Passed')return{c:'grey',t:'Passed'};if(r.status==='Failed')return{c:'red',t:'Not delivered'};
+  if(r.replyAt||['Replied','Interested','Committed'].includes(r.status))return{c:'green',t:r.status==='Committed'?'Committed':r.status==='Interested'?'Engaged':'Replied'};
+  const last=Math.max(Date.parse(r.sentAt||0)||0,...(r.follow||[]).map(t=>Date.parse(t)||0));if(!last)return{c:'grey',t:'Not sent'};
+  const d=Math.floor((Date.now()-last)/DAY),o=r.openedAt?' · opened':'';return d>=7?{c:'red',t:`Follow up · ${d}d${o}`}:d>=2?{c:'amber',t:`No reply · ${d}d${o}`}:{c:'green',t:(d?`Sent ${d}d ago`:'Sent today')+o}}
+const flagPill=r=>{const f=flag(r);return `<span class="flag ${f.c}"><i></i>${esc(f.t)}</span>`};
+function calcStats(recs){const s={sent:0,opened:0,replied:0,interested:0,committed:0,amount:0,chase:0};
+  for(const r of recs){if(r.sentAt&&r.status!=='Failed')s.sent++;if(r.openedAt)s.opened++;if(r.replyAt||['Replied','Interested','Committed','Passed'].includes(r.status))s.replied++;if(r.status==='Interested'||r.status==='Committed')s.interested++;if(r.status==='Committed')s.committed++;if(r.status!=='Passed')s.amount+=toUSD(r.amount);if(flag(r).c==='red')s.chase++}return s}
+async function checkDeal(did,recs){let found=0;const todo=recs.filter(r=>r.sentAt&&!r.replyAt&&(!me||!r.sentBy||r.sentBy===me));
+  for(const r of todo){try{const res=await mcp.callTool(SV,'outlook_email_search',{sender:r.email,afterDateTime:r.sentAt,limit:10},{cache:false});
+      const ours=[r.sentAt,...(r.follow||[])].map(t=>Date.parse(t));
+      const hit=items(res).filter(m=>{const t=Date.parse(m.receivedDateTime);return String(m.sender).toLowerCase()===r.email&&t>Date.parse(r.sentAt)&&String(m.subject||'').trim()!==String(r.subject||'').trim()&&!ours.some(o=>t>=o&&t-o<120000)}).sort((a,b)=>a.receivedDateTime.localeCompare(b.receivedDateTime))[0];
+      if(hit){found++;const sn=String(hit.summary||'').replace(/You don't often get email from[^\n]*\n?|Sie erhalten nicht häufig[^\n]*\n?/g,'').split(/\n\s*(From:|_{6,}|On .{5,80} wrote:)/)[0].replace(/\s+/g,' ').trim().slice(0,220);
+        const patch={replyAt:hit.receivedDateTime,replySnippet:sn,replySubject:hit.subject||'',replyLink:/^https:\/\//.test(hit.webLink||'')?hit.webLink:'',status:r.status==='Sent'||r.status==='Unclear'?'Replied':r.status};
+        await db.doc('deals/'+did+'/r/'+r.id).update(patch).catch(()=>{});Object.assign(r,patch)}
+    }catch(e){if(STOP[e?.code])throw e}await sleep(300)}
+  if(found&&did!==S.cur){const d=S.deals.find(x=>x.id===did);if(d)db.doc('deals/'+did).update({stats:calcStats(recs)}).catch(()=>{})}
+  return found}
+async function autoCheck(manual){if(!mcp||!db||S.checking)return;S.checking=true;if(manual)render();let found=0,names=[];
+  try{for(const d of S.deals.filter(x=>x.status==='Live'||(manual&&x.id===S.cur))){const recs=d.id===S.cur?S.rec.map(r=>({...r})):(await db.collection('deals/'+d.id+'/r').get()).docs.map(x=>({id:x.id,...x.data()}));
+      const n=await checkDeal(d.id,recs);if(n){found+=n;names.push(d.company||'a deal')}}}
+  catch(e){if(manual||e?.code!=='approval_required')toast(STOP[e?.code]||'Reply check stopped.')}
+  S.checking=false;S.lastCheck=new Date();render();
+  if(found)toast(`${found} new repl${found===1?'y':'ies'}: ${[...new Set(names)].join(', ')}`);else if(manual)toast('No new replies.')}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{if(e.target.id==='sigl'){e.preventDefault();sigDlg();return}if(e.target.id==='sout'){e.preventDefault();LBC.signOut();return}const g=e.target.closest('[data-g]');if(g){S.tag=g.dataset.g;S.q='';if(location.hash==='#investors')render()}});
+app.addEventListener('click',async e=>{const fl=e.target.closest('[data-file]');if(fl){e.preventDefault();LBC.openFile(fl.dataset.file,fl.dataset.fname).catch(err=>toast(err.message));return}
+  const go=e.target.closest('[data-go]');if(go){location.hash=go.dataset.go;return}
+  const ins=e.target.closest('[data-ins]');if(ins){const t=app.querySelector('textarea[data-d=body]');const p=t.selectionStart;t.value=t.value.slice(0,p)+ins.dataset.ins+t.value.slice(t.selectionEnd);t.focus();t.selectionStart=t.selectionEnd=p+ins.dataset.ins.length;saveDeal({body:t.value});return}
+  const tg=e.target.closest('[data-tag]');if(tg){S.tag=tg.dataset.tag;render();return}
+  const df=e.target.closest('[data-df]');if(df){S.dfilter=S.dfilter===df.dataset.df?'':df.dataset.df;render();return}
+  const rf=e.target.closest('[data-rf]');if(rf){S.rf=S.rf===rf.dataset.rf||rf.dataset.rf==='all'?'':rf.dataset.rf;S.tab='track';render();return}
+  if(e.target.closest('[data-rfclear]')){e.preventDefault();S.rf='';render();return}
+  const th=e.target.closest('[data-thread]');if(th){threadDlg(th.dataset.thread,th.dataset.scope);return}
+  const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;render();return}
+  const st=e.target.closest('[data-st]');if(st){const d=curDeal();if(d&&d.status!==st.dataset.st){d.status=st.dataset.st;renderNow();saveDeal({status:st.dataset.st});toast({Draft:'Set to Draft: not yet sent to investors.',Live:'Live: open to investors, replies are checked automatically.',Closed:'Closed: sending is locked and reply checks stop.'}[st.dataset.st])}return}
+  const b=e.target.closest('[data-a]');if(b){if(b.tagName==='A')e.preventDefault();act(b.dataset.a,b.dataset.id)}});
+ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset.id)});
+async function act(a,id){
+  if(a==='close'&&!S.busy)closeOv();
+  if(a==='newDeal'){const nid=uid();try{await db.doc('deals/'+nid).set({id:nid,company:'',round:'',alloc:'',deadline:'',link:'',subject:DEF_SUBJ,body:DEF_BODY,files:[],status:'Draft',createdAt:new Date().toISOString(),createdBy:me,stats:{}});S.tab='setup';location.hash='deal-'+nid}catch(err){toast('Could not create: '+(err.message||err))}}
+  if(a==='addInv')invForm();if(a==='editInv')invForm(S.inv.find(i=>i.id===id));if(a==='import')importDlg();if(a==='doImport')doImport();if(a==='seed')loadSeed();
+  if(a==='delInv'){if(ov.dataset.sure!==id){ov.dataset.sure=id;const b=ov.querySelector('[data-a=delInv]');b.textContent='Press again to delete';b.style.color='var(--bad)';return}ov.dataset.sure='';await db.doc('investors/'+id).delete().catch(err=>toast(err.message));closeOv()}
+  if(a==='delDeal')dlg(`<h3>Delete this co-investment?</h3><p class="sub">The deal and its tracker disappear for the whole team. Emails already sent stay in Outlook.</p><div class="actions" style="justify-content:flex-end"><button class="btn" data-a="close">Cancel</button><button class="btn send" data-a="delDealGo">Delete</button></div>`);
+  if(a==='delDealGo'){const d=curDeal();for(const r of S.rec)await db.doc('deals/'+d.id+'/r/'+r.id).delete().catch(()=>{});await db.doc('deals/'+d.id).delete().catch(err=>toast(err.message));closeOv();location.hash='deals'}
+  if(a==='selAll'){const done=new Set(S.rec.filter(r=>r.status!=='Failed').map(r=>r.id));S.inv.filter(i=>(!S.tag||(i.tags||[]).includes(S.tag))&&!done.has(i.id)).forEach(i=>S.sel.add(i.id));render()}
+  if(a==='selNone'){S.sel.clear();render()}
+  if(a==='sig')sigDlg();if(a==='sigSave')sigSave();if(a==='sigRefresh')refreshSig(false);if(a==='signout')LBC.signOut();if(a==='review')reviewDlg(false);if(a==='follow')reviewDlg(true);if(a==='check')autoCheck(true);
+  if(a==='rmFile'){const d=curDeal();saveDeal({files:(d.files||[]).filter(f=>f.id!==id)}).then(render)}}
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='invq'||t.id==='pq'){S.q=t.value;render()}});
+app.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.att){const d=curDeal();saveDeal({files:(d.files||[]).map(f=>f.id===t.dataset.att?{...f,attach:t.checked}:f)}).then(render);return}
+  if(t.dataset.sel){t.checked?S.sel.add(t.dataset.sel):S.sel.delete(t.dataset.sel);render();return}
+  if(t.dataset.d){const n=toUSD(t.value);const val=t.dataset.m?(n?'$'+(+(n/1e6).toFixed(3))+'m':''):t.value;await saveDeal({[t.dataset.d]:val});render();return}
+  if(t.dataset.f){const p={[t.dataset.f]:t.dataset.f==='amount'?toUSD(t.value):t.value};if(t.dataset.f==='amount'&&p.amount>0){const r=S.rec.find(x=>x.id===t.dataset.id);if(r&&['Sent','Replied'].includes(r.status))p.status='Interested'}saveRec(t.dataset.id,p);return}
+  if(t.id==='upl'){const d=curDeal(),files=[...(d.files||[])];for(const f of t.files){try{toast('Uploading '+f.name+'…');const r=await assets.upload(f);files.push({id:r.id,name:f.name,size:r.sizeBytes,type:f.type||'',attach:true})}catch(err){toast(f.name+': '+(err.message||'upload failed'))}}await saveDeal({files});render()}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.d&&e.target.tagName==='INPUT')e.target.blur()});
+
+/* ---------- boot ---------- */
+(async()=>{const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  const tm=setTimeout(()=>{if(!S.invLoaded)conn('Still connecting…')},10000);
+  [db,mcp,user,assets]=await Promise.all(['db','mcp','user','assets'].map(use));
+  if(!db){clearTimeout(tm);conn('Offline');app.innerHTML='<div class="card empty"><b>Could not start</b>Reload the page; if it persists, the site setup is incomplete.</div>';return}
+  if(user){me=await user.id().catch(()=>null);try{const p=await user.me();myName=p?.name||''}catch{}}
+  conn('Signed in · Outlook connected',true);$('#who').textContent=(myName||'')+(me?' · '+me:'');
+  db.collection('investors').onSnapshot(s=>{clearTimeout(tm);S.inv=s.docs.map(x=>({id:x.id,...x.data()}));S.invLoaded=true;render()},()=>conn('Investors failed to load'));
+  db.collection('deals').onSnapshot(s=>{S.deals=s.docs.map(x=>({id:x.id,...x.data()}));S.dealsLoaded=true;render()},()=>conn('Deals failed to load'));
+  route();loadSig();
+  let first=true;const tick=()=>{if(S.dealsLoaded&&mcp&&!document.hidden)autoCheck(false)};setTimeout(tick,4000);setInterval(tick,4*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!S.lastCheck||Date.now()-S.lastCheck>120000))tick()})})();
+}
+</script>
+</body></html>
