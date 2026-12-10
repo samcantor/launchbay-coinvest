@@ -6,22 +6,11 @@ Three parts, about 20 minutes in total. Do them on a computer.
 
 ## Part 1: Cloudflare (hosting, database, file storage)
 
-1. Go to **dash.cloudflare.com** and sign in (the same account as the KSL app is fine).
-2. **Workers & Pages → Create → Pages → Connect to Git.** Choose the repository **launchbay-coinvest**.
-3. Build settings:
-   - Project name: `launchbay-coinvest`
-   - Framework preset: **None**
-   - Build command: *(leave blank)*
-   - Build output directory: **`public`**
-   - Click **Save and Deploy**.
-   Your address will be **https://launchbay-coinvest.pages.dev** (if Cloudflare gives a different one, tell Claude).
-4. **Database:** left menu **Storage & Databases → D1 → Create database**, name it **`coinvest`**, Create.
-5. **File storage:** left menu **R2 Object Storage → Create bucket**, name it **`coinvest-files`**, Create.
-   (R2 asks you to enable it once; the free allowance of 10 GB is far more than needed.)
-6. Connect them to the site: **Workers & Pages → launchbay-coinvest → Settings → Bindings → Add**
-   - **D1 database:** Variable name **`DB`**, database **coinvest** → Save
-   - **R2 bucket:** Variable name **`FILES`**, bucket **coinvest-files** → Save
-7. **Deployments → (latest) → ⋯ → Retry deployment**, so the site picks up the bindings.
+1. **dash.cloudflare.com → Workers & Pages → Create application → From Git repository → GitHub →** choose **launchbay-coinvest**. Leave the deploy command as `npx wrangler deploy` and click **Deploy** (the first attempt may fail; that's expected).
+2. **Database:** **Storage & Databases → D1 SQL Database → Create**, name **`coinvest`**. Copy its **Database ID** and send it to Claude.
+3. **File storage:** **R2 Object Storage → Create bucket**, name **`coinvest-files`**.
+4. Claude adds the Database ID to the site's settings file; Cloudflare then redeploys automatically.
+   The site's address will be **https://launchbay-coinvest.samcantor.workers.dev**.
 
 ---
 
@@ -33,7 +22,7 @@ This needs someone who can register apps in Launchbay's Microsoft 365 (often the
 2. Fill in:
    - Name: **Launchbay Co-invest Desk**
    - Supported account types: **Accounts in this organizational directory only (Single tenant)**
-   - Redirect URI: platform **Single-page application (SPA)**, URI **`https://launchbay-coinvest.pages.dev/`**
+   - Redirect URI: platform **Single-page application (SPA)**, URI **`https://launchbay-coinvest.samcantor.workers.dev/`**
    - Click **Register**.
 3. On the app's **Overview** page, copy two values and send them to Sam / Claude:
    - **Application (client) ID**
