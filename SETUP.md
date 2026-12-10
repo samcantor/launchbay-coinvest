@@ -8,8 +8,7 @@ Three parts, about 20 minutes in total. Do them on a computer.
 
 1. **dash.cloudflare.com → Workers & Pages → Create application → From Git repository → GitHub →** choose **launchbay-coinvest**. Leave the deploy command as `npx wrangler deploy` and click **Deploy** (the first attempt may fail; that's expected).
 2. **Database:** **Storage & Databases → D1 SQL Database → Create**, name **`coinvest`**. Copy its **Database ID** and send it to Claude.
-3. **File storage:** **R2 Object Storage → Create bucket**, name **`coinvest-files`**.
-4. Claude adds the Database ID to the site's settings file; Cloudflare then redeploys automatically.
+3. Claude adds the Database ID to the site's settings file; Cloudflare then redeploys automatically.
    The site's address will be **https://launchbay-coinvest.samcantor.workers.dev**.
 
 ---

@@ -39,6 +39,8 @@ async function init(db) {
   if (ready) return;
   await db.prepare('CREATE TABLE IF NOT EXISTS docs (path TEXT PRIMARY KEY, coll TEXT NOT NULL, data TEXT, updated INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0, by TEXT)').run();
   await db.prepare('CREATE INDEX IF NOT EXISTS docs_coll ON docs(coll, updated)').run();
+  await db.prepare('CREATE TABLE IF NOT EXISTS files (id TEXT PRIMARY KEY, name TEXT, type TEXT, size INTEGER, chunks INTEGER, by TEXT, created INTEGER)').run();
+  await db.prepare('CREATE TABLE IF NOT EXISTS file_chunks (id TEXT NOT NULL, idx INTEGER NOT NULL, data BLOB, PRIMARY KEY (id, idx))').run();
   ready = true;
 }
 const collOf = p => p.split('/').slice(0, -1).join('/');
@@ -88,7 +90,7 @@ export async function onRequest({ request, env, params }) {
   // local testing only: never active on the live site
   const me = (env.DEV_BYPASS === '1' && url.hostname === 'localhost') ? { email: 'dev@localhost', name: 'Dev' } : await who(request);
   if (!me) return J({ error: 'sign-in required' }, 401);
-  if (!db) return J({ error: 'database not bound (DB)' }, 500);
+  if (!db) return J({ error: 'database not connected (DB)' }, 500);
   await init(db);
 
   try {
@@ -123,18 +125,36 @@ export async function onRequest({ request, env, params }) {
       }
     }
     if (route === 'files' && request.method === 'POST') {
-      if (!env.FILES) return J({ error: 'file storage not bound (FILES)' }, 500);
       const id = crypto.randomUUID();
       const name = decodeURIComponent(request.headers.get('x-name') || 'file');
       const type = request.headers.get('content-type') || 'application/octet-stream';
-      const obj = await env.FILES.put(id, request.body, { httpMetadata: { contentType: type }, customMetadata: { name, by: me.email } });
-      return J({ id, size: obj.size, contentType: type, name });
+      if (env.FILES) {
+        const obj = await env.FILES.put(id, request.body, { httpMetadata: { contentType: type }, customMetadata: { name, by: me.email } });
+        return J({ id, size: obj.size, contentType: type, name });
+      }
+      // no R2: store in the database in 1 MB pieces
+      const buf = new Uint8Array(await request.arrayBuffer());
+      if (buf.length > 40e6) return J({ error: 'File is over 40 MB' }, 413);
+      const CH = 1e6, n = Math.max(1, Math.ceil(buf.length / CH)), stmts = [];
+      for (let i = 0; i < n; i++) stmts.push(db.prepare('INSERT INTO file_chunks (id, idx, data) VALUES (?, ?, ?)').bind(id, i, buf.subarray(i * CH, (i + 1) * CH)));
+      stmts.push(db.prepare('INSERT INTO files (id, name, type, size, chunks, by, created) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, name, type, buf.length, n, me.email, Date.now()));
+      for (let i = 0; i < stmts.length; i += 10) await db.batch(stmts.slice(i, i + 10));
+      return J({ id, size: buf.length, contentType: type, name });
     }
     if (parts[0] === 'files' && parts[1] && request.method === 'GET') {
-      if (!env.FILES) return J({ error: 'file storage not bound (FILES)' }, 500);
-      const o = await env.FILES.get(parts[1]);
-      if (!o) return J({ error: 'not found' }, 404);
-      return new Response(o.body, { headers: { 'content-type': o.httpMetadata?.contentType || 'application/octet-stream', 'cache-control': 'private, max-age=3600' } });
+      if (env.FILES) {
+        const o = await env.FILES.get(parts[1]);
+        if (o) return new Response(o.body, { headers: { 'content-type': o.httpMetadata?.contentType || 'application/octet-stream', 'cache-control': 'private, max-age=3600' } });
+      }
+      const f = await db.prepare('SELECT type, size, chunks FROM files WHERE id = ?').bind(parts[1]).first();
+      if (!f) return J({ error: 'not found' }, 404);
+      const out = new Uint8Array(f.size);
+      let off = 0;
+      for (let i = 0; i < f.chunks; i++) {
+        const c = await db.prepare('SELECT data FROM file_chunks WHERE id = ? AND idx = ?').bind(parts[1], i).first();
+        const b = new Uint8Array(c.data); out.set(b, off); off += b.length;
+      }
+      return new Response(out, { headers: { 'content-type': f.type || 'application/octet-stream', 'cache-control': 'private, max-age=3600' } });
     }
     if (route === 'seed' && request.method === 'POST') {
       let added = 0;

@@ -4,10 +4,7 @@
   "compatibility_date": "2025-01-15",
   "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "coinvest", "database_id": "PASTE-D1-DATABASE-ID" }
-  ],
-  "r2_buckets": [
-    { "binding": "FILES", "bucket_name": "coinvest-files" }
+    { "binding": "DB", "database_name": "coinvest", "database_id": "6ef521bf-5ae7-41bb-a2a3-4594a22f89f9" }
   ],
   "observability": { "enabled": true }
 }
