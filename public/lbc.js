@@ -11,7 +11,7 @@
   /* ---------- sign-in ---------- */
   async function boot() {
     st.cfg = await fetch('/api/config').then(r => r.json()).catch(() => ({}));
-    if (!st.cfg.ready) { showGate('setup'); throw err('not_granted', 'Setup not finished'); }
+    if (!st.cfg.ready) { st.demo = true; demoBanner(); return; }
     st.msal = new msal.PublicClientApplication({
       auth: { clientId: st.cfg.clientId, authority: 'https://login.microsoftonline.com/' + st.cfg.tenantId, redirectUri: location.origin + '/' },
       cache: { cacheLocation: 'localStorage' },
@@ -187,13 +187,56 @@
     async upload(file) { const j = await api('files', { method: 'POST', headers: { 'content-type': file.type || 'application/octet-stream', 'x-name': encodeURIComponent(file.name || 'file') }, body: file }); return { id: j.id, url: '', sizeBytes: j.size, contentType: j.contentType }; },
   };
 
+
+  /* ---------- preview mode (before Microsoft sign-in is set up): sample data, nothing is sent ---------- */
+  function demoBanner() {
+    const b = document.createElement('div');
+    b.textContent = 'Preview with sample data · Microsoft sign-in is not connected yet, so nothing can be sent';
+    b.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;background:#E85261;color:#fff;font:600 12.5px/1.3 Aptos,Inter,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:92vw;text-align:center';
+    document.body.append(b);
+  }
+  function demoKit() {
+    const now = Date.now(), d = n => new Date(now - n * 864e5).toISOString();
+    const P = [['Daniel Morgan', 'Northgate Family Office', 'Existing LPs'], ['Priya Shah', 'Albion Partners', 'LP targets: co-invest'], ['Lukas Weber', 'Rhein Capital', 'LP targets: co-invest'], ['Emma Clarke', 'Harbour Endowment', 'LP targets: co-invest unknown'], ['James Ortiz', 'Meridian Wealth', 'LP targets: co-invest unknown'], ['Hannah Levi', 'Cedar Holdings', 'Existing LPs'], ['Oliver Grant', 'Summit Pension Fund', 'LP targets: co-invest'], ['Sofia Rossi', 'Vela Investments', 'LP targets: co-invest unknown']];
+    const data = new Map();
+    const put = (path, v) => data.set(path, JSON.parse(JSON.stringify(v)));
+    P.forEach((x, i) => put('investors/i' + i, { id: 'i' + i, name: x[0], firm: x[1], email: x[0].split(' ')[0].toLowerCase() + '@' + x[1].split(' ')[0].toLowerCase() + '.com', tags: [x[2]], notes: 'Family office · co-invest tickets $1-3m' }));
+    put('deals/d1', { id: 'd1', company: 'Example Robotics', round: 'Series C', alloc: '$5m', deadline: new Date(now + 8 * 864e5).toISOString().slice(0, 10), status: 'Live', createdAt: d(3), link: 'https://docsend.com/view/example', files: [], subject: 'Coinvestment Opportunity: {company}, {round}', stats: {} });
+    put('deals/d2', { id: 'd2', company: 'Sample AI Labs', round: 'Secondary', alloc: '$3m', deadline: new Date(now + 12 * 864e5).toISOString().slice(0, 10), status: 'Draft', createdAt: d(1), files: [], stats: {} });
+    put('deals/d3', { id: 'd3', company: 'Demo Space Co', round: 'Series B', alloc: '$4m', deadline: d(20).slice(0, 10), status: 'Closed', createdAt: d(60), files: [], stats: { sent: 24, opened: 19, replied: 11, interested: 5, committed: 3, amount: 4100000, chase: 0 } });
+    const R = [['i0', 'Committed', 3, 2.6, 1500000, 3], ['i1', 'Interested', 3, 2, 1000000, 2, 'Call booked Thursday'], ['i2', 'Interested', 3, 1, 750000, 1], ['i3', 'Replied', 3, 0.5, 0, 1], ['i4', 'Sent', 9, 0, 0, 1], ['i5', 'Sent', 4, 0, 0, 0], ['i6', 'Sent', 11, 0, 0, 0, '', [8]], ['i7', 'Passed', 3, 1.5, 0, 1]];
+    R.forEach(([id, status, sent, rep, amt, opens, note, fol]) => { const i = data.get('investors/' + id); put('deals/d1/r/' + id, { id, name: i.name, firm: i.firm, email: i.email, status, sentAt: d(sent), replyAt: rep ? d(rep) : '', replySnippet: rep ? 'Thanks Sam, happy to take a look.' : '', amount: amt || '', opens, openedAt: opens ? d(sent - 0.2) : '', lastOpenAt: opens ? d(Math.max(rep || 1, 0.3)) : '', note: note || '', follow: (fol || []).map(d), sentBy: 'preview@launchbaycapital.com' }); });
+    const subs = new Map();
+    const collDocs = c => [...data.entries()].filter(([p]) => p.split('/').slice(0, -1).join('/') === c).map(([p, v]) => ({ id: p.split('/').pop(), exists: true, data: () => v }));
+    const fire = c => (subs.get(c) || []).forEach(cb => cb({ docs: collDocs(c), metadata: { fromCache: false } }));
+    const cOf = p => p.split('/').slice(0, -1).join('/');
+    const db = {
+      collection: c => ({ onSnapshot(cb) { if (!subs.has(c)) subs.set(c, []); subs.get(c).push(cb); setTimeout(() => cb({ docs: collDocs(c), metadata: { fromCache: false } })); return () => {}; }, async get() { return { docs: collDocs(c) }; } }),
+      doc: p => ({
+        async get() { const v = data.get(p); return { exists: !!v, data: () => v }; },
+        onSnapshot(cb) { const c = cOf(p), w = () => { const v = data.get(p); cb({ exists: !!v, data: () => v }); }; if (!subs.has(c)) subs.set(c, []); subs.get(c).push(w); setTimeout(w); return () => {}; },
+        async set(v) { put(p, v); fire(cOf(p)); }, async update(v) { put(p, { ...(data.get(p) || {}), ...v }); fire(cOf(p)); }, async delete() { data.delete(p); fire(cOf(p)); },
+      }),
+    };
+    const mails = [{ id: 'a', uri: 'graph:a', internetMessageId: 'a', subject: 'RE: Coinvestment Opportunity: Example Robotics, Series C', sender: 'priya@albion.com', senderName: 'Priya Shah', recipients: ['preview@launchbaycapital.com'], receivedDateTime: d(2), summary: 'Thanks Sam, we are interested at around $1m. Could we get a call with the team on Thursday?' }, { id: 'b', uri: 'graph:b', internetMessageId: 'b', subject: 'Coinvestment Opportunity: Example Robotics, Series C', sender: 'preview@launchbaycapital.com', recipients: ['priya@albion.com'], receivedDateTime: d(3), summary: 'Priya, Launchbay Capital is offering a co-investment allocation in Example Robotics (Series C)...' }];
+    const mcp = { async callTool(s, t) {
+      if (t === 'get_me') return { payload: { mail: 'preview@launchbaycapital.com', displayName: 'Preview user' } };
+      if (t === 'outlook_email_search') return { payload: mails };
+      if (t === 'read_resource') return { payload: { body: { contentType: 'text', content: 'Thanks Sam,\n\nWe are interested at around $1m. Could we get a call with the team on Thursday?\n\nBest,\nPriya' } } };
+      throw err('tool_error', 'Preview mode: sending is switched off until Microsoft sign-in is connected.');
+    } };
+    return { db, mcp, user: { id: async () => 'preview@launchbaycapital.com', me: async () => ({ name: 'Preview user' }) }, assets: null };
+  }
+
   let ready = null;
-  window.claude = { use(name) { ready = ready || boot(); return ready.then(() => ({ db, mcp, user, assets })[name] || null); } };
+  let kit = null;
+  window.claude = { use(name) { ready = ready || boot(); return ready.then(() => { if (st.demo) { kit = kit || demoKit(); return kit[name] || null; } return ({ db, mcp, user, assets })[name] || null; }); } };
   window.LBC = {
     standalone: true,
-    captureSignature,
-    seed: () => api('seed', { method: 'POST' }),
+    isDemo: () => !!st.demo,
+    captureSignature: async () => st.demo ? { html: '<div>Preview user<br>Launchbay Capital</div>', text: 'Preview user\nLaunchbay Capital', font: '' } : captureSignature(),
+    seed: () => st.demo ? Promise.resolve({ added: 0, total: 0 }) : api('seed', { method: 'POST' }),
     async openFile(id, name) { const b = await fileBlob(id); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = name || 'file'; a.target = '_blank'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); },
-    signOut() { st.msal.logoutRedirect({ account: st.acct, postLogoutRedirectUri: location.origin + '/' }); },
+    signOut() { if (st.demo) return; st.msal.logoutRedirect({ account: st.acct, postLogoutRedirectUri: location.origin + '/' }); },
   };
 })();
